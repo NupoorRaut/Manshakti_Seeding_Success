@@ -1,0 +1,103 @@
+/* Navigation Bar */
+.nav-bar {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.nav-content {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 80px;
+}
+
+.nav-logo h2 {
+  color: white;
+  font-size: 1.8rem;
+  margin: 0;
+}
+
+.nav-menu {
+  display: flex;
+  list-style: none;
+  gap: 2rem;
+  align-items: center;
+}
+
+.nav-menu a {
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 8px 16px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.nav-menu a:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.nav-logout {
+  background-color: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+}
+
+.nav-logout:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Main Container */
+.main-container {
+  min-height: 100vh;
+  padding: 20px;
+  background-color: #ecfdf5;
+}
+
+.page {
+  max-width: 1440px;
+  margin: 0 auto;
+  animation: fadeIn 0.3s ease;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .nav-content {
+    height: 60px;
+    padding: 0 15px;
+  }
+
+  .nav-logo h2 {
+    font-size: 1.3rem;
+  }
+
+  .nav-menu {
+    gap: 1rem;
+    font-size: 0.9rem;
+  }
+
+  .nav-menu a {
+    padding: 6px 12px;
+  }
+
+  .main-container {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-menu {
+    gap: 0.5rem;
+  }
+
+  .nav-menu a {
+    padding: 4px 8px;
+    font-size: 0.85rem;
+  }
+}
