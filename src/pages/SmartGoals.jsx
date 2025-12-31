@@ -1,11 +1,13 @@
-import React, { useState, useContext, useMemo } from 'react';
+import React, { useState, useContext } from 'react';
 import { DataContext } from '../context/AppContext';
-import { analyzeSMARTGoal } from '../utils/aiLogic';
+import translations from '../i18n';
+import GoalModal from '../components/GoalModal';
 import '../styles/goals.css';
 
 const SmartGoals = () => {
   const { userData, updateUserData } = useContext(DataContext);
-  const [currentStep, setCurrentStep] = useState(1);
+  const { language, apiKey, updateApiKey } = useContext(DataContext);
+  const [phase, setPhase] = useState('describe'); // 'describe', 'analyze', 'refine'
   const [formData, setFormData] = useState({
     statement: '',
     specific: '',
@@ -15,11 +17,79 @@ const SmartGoals = () => {
     timeframe: '',
   });
   const [savedGoal, setSavedGoal] = useState(null);
+  const [showModalGoal, setShowModalGoal] = useState(null);
+  const [isTransforming, setIsTransforming] = useState(false);
 
-  // Real-time SMART analysis
-  const analysis = useMemo(() => {
-    return analyzeSMARTGoal(formData);
-  }, [formData]);
+  // Rule-based SMART Goal Analyzer (analyzes the goal statement directly)
+  const calculateSMARTScore = () => {
+    let score = 0;
+    const missing = [];
+    
+    // Use statement if analyzing from phase 1, otherwise use SMART fields
+    const stmt = formData.statement || '';
+    const specific = formData.specific || '';
+    const measurable = formData.measurable || '';
+    const achievable = formData.achievable || '';
+    const relevant = formData.relevant || '';
+    const timeframe = formData.timeframe || '';
+
+    // Specific (20 points) - Look for action verbs and details in statement OR specific field
+    const actionVerbs = ['will', 'achieve', 'complete', 'finish', 'reach', 'learn', 'practice', 'develop', 'improve', 'increase', 'reduce', 'master', 'build', 'create', 'establish'];
+    const hasActionVerb = actionVerbs.some(verb => stmt.toLowerCase().includes(verb)) || specific.length > 0;
+    const hasDetails = stmt.length > 20 || specific.length > 15;
+    const hasSpecific = hasActionVerb && hasDetails;
+    
+    if (hasSpecific) {
+      score += 20;
+    } else {
+      missing.push('Specific: Use action verbs (will, achieve, complete) and add clear details');
+    }
+
+    // Measurable (20 points) - Look for numbers, metrics, frequency
+    const measurablePattern = /\d+|daily|weekly|monthly|times|hours|minutes|sessions|percent|percentage|days|months|everyday/i;
+    const hasMeasurable = measurablePattern.test(stmt) || measurable.length > 0;
+    
+    if (hasMeasurable) {
+      score += 20;
+    } else {
+      missing.push('Measurable: Add numbers or frequency (e.g., "3 times a week", "30 minutes")');
+    }
+
+    // Achievable (20 points) - Check if realistic level is indicated OR field is filled
+    const realismKeywords = ['try', 'attempt', 'plan', 'aim', 'work towards', 'confident', 'possible', 'able'];
+    const hasRealism = realismKeywords.some(kw => stmt.toLowerCase().includes(kw)) || achievable.length > 0;
+    
+    if (hasRealism || achievable.length > 0) {
+      score += 20;
+    } else {
+      missing.push('Achievable: Indicate your confidence level (High/Medium/Low)');
+    }
+
+    // Relevant (20 points) - Look for WHY or reason statement OR relevant field filled
+    const relevantKeywords = ['because', 'help', 'improve', 'benefit', 'important', 'matter', 'reduce', 'increase', 'better', 'health', 'happiness', 'growth','maintain','in order to'];
+    const hasWhy = relevantKeywords.some(kw => stmt.toLowerCase().includes(kw)) || relevant.length > 0;
+    const isLengthy = stmt.length > 30 || relevant.length > 10;
+    
+    if (hasWhy && isLengthy) {
+      score += 20;
+    } else {
+      missing.push('Relevant: Explain WHY this goal matters to you (what benefit will you gain?)');
+    }
+
+    // Time-bound (20 points) - Look for timeframe mention OR timeframe field filled
+    const timeframePattern = /\b(today|tomorrow|this week|next week|this month|next month|in \d+ (day|week|month|year)s?|before|by|deadline)\b/i;
+    const hasTimeframe = timeframePattern.test(stmt) || timeframe.length > 0;
+    
+    if (hasTimeframe) {
+      score += 20;
+    } else {
+      missing.push('Time-bound: Set a deadline (e.g., "in 1 month", "by March", "this week")');
+    }
+
+    return { score: Math.min(100, score), missing };
+  };
+
+  const analysis = calculateSMARTScore();
 
   const getSMARTStatus = (criterion) => {
     const criteria = {
@@ -32,15 +102,113 @@ const SmartGoals = () => {
     return criteria[criterion] ? 'complete' : 'incomplete';
   };
 
-  const getRefinementTips = () => {
-    const tips = {
-      specific: 'Define WHO, WHAT, WHERE, WHEN, and WHY. Example: "Meditate for 10 minutes each morning to reduce anxiety"',
-      measurable: 'Use numbers, percentages, or clear metrics. Example: "Complete 5 sessions per week" or "Achieve 80% consistency"',
-      achievable: 'Choose a confidence level. Consider your current skills, resources, and constraints.',
-      relevant: 'Connect to your values and bigger picture. Why does this matter to you personally?',
-      timeframe: 'Pick a realistic deadline. Start with 1-3 months for better motivation and early wins.',
-    };
-    return tips;
+  const t = translations[language] || translations.en;
+
+  // Build prompt to send to OpenAI to transform a raw wish into SMART fields + timeline + mini-goals
+  const buildTransformPrompt = (wish, lang = 'en') => {
+    const prompt = `Transform the user's wish into a SMART goal with an interactive timeline. Output ONLY a valid JSON object with these keys:
+    {
+      "specific": "specific details of the goal",
+      "measurable": "how to measure success",
+      "achievable": "confidence level (High/Medium/Low)",
+      "relevant": "why this goal matters",
+      "timeframe": "timeline duration",
+      "timeline": {
+        "description": "brief overview",
+        "phases": [
+          {"name": "Phase name", "duration": "duration", "description": "what happens in this phase", "milestones": ["milestone 1", "milestone 2"]}
+        ]
+      },
+      "miniGoals": [
+        {"title": "mini goal 1", "note": "how to achieve it"}
+      ]
+    }
+    User wish (${lang}): ${wish}`;
+    return prompt;
+  };
+
+  const transformWithAI = async (wish) => {
+    if (!wish || !wish.trim()) return null;
+    if (!apiKey) {
+      alert('Please enter your OpenAI API key in the language/API section to use AI features.');
+      return null;
+    }
+
+    setIsTransforming(true);
+    try {
+      const prompt = buildTransformPrompt(wish, language);
+
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [
+            {
+              role: 'system',
+              content: 'You are a SMART goal coach. Always respond with valid JSON.',
+            },
+            {
+              role: 'user',
+              content: prompt,
+            },
+          ],
+          temperature: 0.7,
+          max_tokens: 1000,
+        }),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || 'OpenAI API error');
+      }
+
+      const data = await res.json();
+      // Responses API may return array in output[0].content[0].text or similar depending on model
+      let text = '';
+      try {
+        if (data.output && data.output.length > 0) {
+          // join text segments
+          text = data.output.map((o) => (o.content || []).map(c => c.text || c).join('')).join('\n');
+        } else if (data.output_text) {
+          text = data.output_text;
+        } else if (data.choices && data.choices[0] && data.choices[0].message) {
+          text = data.choices[0].message.content;
+        }
+      } catch (e) {
+        text = JSON.stringify(data);
+      }
+
+      // Attempt to extract JSON from response
+      let parsed = null;
+      try {
+        const start = text.indexOf('{');
+        const jsonText = start !== -1 ? text.slice(start) : text;
+        parsed = JSON.parse(jsonText);
+      } catch (e) {
+        // fallback: simple heuristics
+        parsed = {
+          specific: '',
+          measurable: '',
+          achievable: '',
+          relevant: '',
+          timeframe: '',
+          aiTimeline: text,
+          miniGoals: [],
+        };
+      }
+
+      setIsTransforming(false);
+      return parsed;
+    } catch (err) {
+      setIsTransforming(false);
+      console.error('AI transform error', err);
+      alert('AI transform failed: ' + (err.message || err));
+      return null;
+    }
   };
 
   const handleInputChange = (e) => {
@@ -48,12 +216,8 @@ const SmartGoals = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleNextStep = () => {
-    setCurrentStep((prev) => prev + 1);
-  };
-
-  const handlePrevStep = () => {
-    setCurrentStep((prev) => prev - 1);
+  const handlePhaseChange = (newPhase) => {
+    setPhase(newPhase);
   };
 
   const handleSubmit = (e) => {
@@ -81,7 +245,7 @@ const SmartGoals = () => {
       relevant: '',
       timeframe: '',
     });
-    setCurrentStep(1);
+    setPhase('describe');
 
     setTimeout(() => setSavedGoal(null), 3000);
   };
@@ -91,211 +255,269 @@ const SmartGoals = () => {
       <h1>🎯 SMART Goal Setting</h1>
       <p className="page-subtitle">Define your goal, measure it against SMART criteria, then refine it to excellence</p>
 
+      <div style={{display:'flex',gap:12,alignItems:'center',marginBottom:12}}>
+        <div style={{marginLeft:'auto',display:'flex',gap:8,alignItems:'center'}}>
+          <input
+            style={{padding:'8px 10px',borderRadius:6,border:'1px solid #ddd',width:320}}
+            type="password"
+            placeholder={t.apiKeyPlaceholder}
+            value={apiKey||''}
+            onChange={(e)=>updateApiKey(e.target.value)}
+          />
+        </div>
+      </div>
+
       <div className="goals-layout">
         {/* Goal Input Section */}
         <div className="goal-input-section">
           <div className="input-card">
             <h2>Build Your SMART Goal</h2>
             <form onSubmit={handleSubmit} className="goal-form">
-              {/* Step Indicator */}
+              {/* Phase Indicator */}
               <div className="step-indicator">
-                {[1, 2, 3, 4, 5, 6].map((step) => (
-                  <div
-                    key={step}
-                    className={`step ${step === currentStep ? 'active' : ''} ${step < currentStep ? 'completed' : ''}`}
-                  >
-                    {step}
-                  </div>
-                ))}
+                <div
+                  className={`step ${phase === 'describe' ? 'active' : ''} ${phase !== 'describe' ? 'completed' : ''}`}
+                  onClick={() => handlePhaseChange('describe')}
+                >
+                  1
+                </div>
+                <div className="step-label" style={{marginRight: '20px'}}>Describe</div>
+                
+                <div
+                  className={`step ${phase === 'analyze' ? 'active' : ''} ${phase === 'refine' ? 'completed' : ''}`}
+                  onClick={() => formData.statement.trim() && handlePhaseChange('analyze')}
+                >
+                  2
+                </div>
+                <div className="step-label" style={{marginRight: '20px'}}>Analyze & AI</div>
+                
+                <div
+                  className={`step ${phase === 'refine' ? 'active' : ''}`}
+                  onClick={() => (formData.statement.trim() || formData.specific.trim()) && handlePhaseChange('refine')}
+                >
+                  3
+                </div>
+                <div className="step-label">Refine</div>
               </div>
 
-              {/* Step 1: Goal Statement */}
-              {currentStep === 1 && (
+              {/* PHASE 1: DESCRIBE YOUR WISH */}
+              {phase === 'describe' && (
                 <div className="form-step">
-                  <h3>📝 What do you want to achieve?</h3>
-                  <p className="step-description">Start with your raw goal in simple words</p>
+                  <h3>📝 Describe Your Wish or Goal</h3>
+                  <p className="step-description">Tell us what you want to achieve in simple, honest words. No need to be perfect!</p>
                   <textarea
                     name="statement"
-                    placeholder="e.g., Build emotional confidence, improve my health, learn a new skill..."
-                    maxLength="200"
+                    placeholder="Example: 'I want to meditate regularly to reduce anxiety and feel more peaceful'"
+                    maxLength="300"
                     value={formData.statement}
                     onChange={handleInputChange}
                     required
+                    style={{minHeight: '120px', fontSize: '16px'}}
                   />
-                  <small>{formData.statement.length}/200</small>
-                  <button 
-                    type="button" 
-                    className="btn btn-primary" 
-                    onClick={handleNextStep}
-                    disabled={!formData.statement.trim()}
-                  >
-                    Next
-                  </button>
-                </div>
-              )}
+                  <small>{formData.statement.length}/300</small>
+                  
+                  {formData.statement.trim() && (
+                    <div style={{marginTop: '20px'}}>
+                      <h4>✨ Real-time SMART Score: <span style={{color: analysis.score >= 60 ? '#90CAF9' : '#64B5F6'}}>{analysis.score}%</span></h4>
+                      <p style={{fontSize: '14px', color: '#666'}}>
+                        {analysis.score >= 80 && '🎉 Already very SMART! You can refine or create it now.'}
+                        {analysis.score >= 60 && analysis.score < 80 && '👍 Good foundation! AI can help enhance it further.'}
+                        {analysis.score < 60 && '💡 Needs more specifics. Proceed to AI Enhancement or Refine manually.'}
+                      </p>
+                    </div>
+                  )}
 
-              {/* Step 2: Specific */}
-              {currentStep === 2 && (
-                <div className="form-step">
-                  <h3>🎯 Make it Specific</h3>
-                  <p className="step-description">{getRefinementTips().specific}</p>
-                  <input
-                    type="text"
-                    name="specific"
-                    placeholder="Be clear about the exact outcome..."
-                    value={formData.specific}
-                    onChange={handleInputChange}
-                    required
-                  />
-                  <div className="status-indicator">
-                    {getSMARTStatus('specific') === 'complete' ? (
-                      <span className="status-complete">✅ Specific details added</span>
-                    ) : (
-                      <span className="status-incomplete">❌ Add more details (min 10 characters)</span>
-                    )}
-                  </div>
-                  <div className="button-group">
-                    <button type="button" className="btn btn-primary" onClick={handleNextStep}>
-                      Next
-                    </button>
-                    <button type="button" className="btn btn-secondary" onClick={handlePrevStep}>
-                      Back
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 3: Measurable */}
-              {currentStep === 3 && (
-                <div className="form-step">
-                  <h3>📊 How will you measure it?</h3>
-                  <p className="step-description">{getRefinementTips().measurable}</p>
-                  <input
-                    type="text"
-                    name="measurable"
-                    placeholder="e.g., 30 min daily, 5 sessions/week, 80% consistency..."
-                    value={formData.measurable}
-                    onChange={handleInputChange}
-                    required
-                  />
-                  <div className="status-indicator">
-                    {getSMARTStatus('measurable') === 'complete' ? (
-                      <span className="status-complete">✅ Clear metrics defined</span>
-                    ) : (
-                      <span className="status-incomplete">❌ Add measurable criteria</span>
-                    )}
-                  </div>
-                  <div className="button-group">
-                    <button type="button" className="btn btn-primary" onClick={handleNextStep}>
-                      Next
-                    </button>
-                    <button type="button" className="btn btn-secondary" onClick={handlePrevStep}>
-                      Back
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 4: Achievable */}
-              {currentStep === 4 && (
-                <div className="form-step">
-                  <h3>💪 Is it achievable for you?</h3>
-                  <p className="step-description">{getRefinementTips().achievable}</p>
-                  <select
-                    name="achievable"
-                    value={formData.achievable}
-                    onChange={handleInputChange}
-                    required
-                  >
-                    <option value="">Select your confidence level</option>
-                    <option value="Highly Achievable">✅ Highly Achievable - I have the skills and resources</option>
-                    <option value="Moderately Achievable">🟡 Moderately Achievable - I need to develop some skills</option>
-                    <option value="Challenging">⚠️ Challenging - But I'm ready to push myself</option>
-                  </select>
-                  <div className="status-indicator">
-                    {getSMARTStatus('achievable') === 'complete' ? (
-                      <span className="status-complete">✅ Confidence level set</span>
-                    ) : (
-                      <span className="status-incomplete">❌ Select your confidence level</span>
-                    )}
-                  </div>
-                  <div className="button-group">
-                    <button type="button" className="btn btn-primary" onClick={handleNextStep}>
-                      Next
-                    </button>
-                    <button type="button" className="btn btn-secondary" onClick={handlePrevStep}>
-                      Back
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 5: Relevant */}
-              {currentStep === 5 && (
-                <div className="form-step">
-                  <h3>❤️ Why is this relevant?</h3>
-                  <p className="step-description">{getRefinementTips().relevant}</p>
-                  <textarea
-                    name="relevant"
-                    placeholder="Connect to your values and bigger life goals..."
-                    maxLength="150"
-                    value={formData.relevant}
-                    onChange={handleInputChange}
-                    required
-                  />
-                  <div className="status-indicator">
-                    {getSMARTStatus('relevant') === 'complete' ? (
-                      <span className="status-complete">✅ Purpose clarified</span>
-                    ) : (
-                      <span className="status-incomplete">❌ Explain why this matters</span>
-                    )}
-                  </div>
-                  <div className="button-group">
-                    <button type="button" className="btn btn-primary" onClick={handleNextStep}>
-                      Next
-                    </button>
-                    <button type="button" className="btn btn-secondary" onClick={handlePrevStep}>
-                      Back
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 6: Time-bound */}
-              {currentStep === 6 && (
-                <div className="form-step">
-                  <h3>⏰ When do you want to achieve this?</h3>
-                  <p className="step-description">{getRefinementTips().timeframe}</p>
-                  <select
-                    name="timeframe"
-                    value={formData.timeframe}
-                    onChange={handleInputChange}
-                    required
-                  >
-                    <option value="">Select timeframe</option>
-                    <option value="1 Week">1 Week</option>
-                    <option value="1 Month">1 Month</option>
-                    <option value="3 Months">3 Months</option>
-                    <option value="6 Months">6 Months</option>
-                    <option value="1 Year">1 Year</option>
-                  </select>
-                  <div className="status-indicator">
-                    {getSMARTStatus('timeframe') === 'complete' ? (
-                      <span className="status-complete">✅ Deadline set</span>
-                    ) : (
-                      <span className="status-incomplete">❌ Choose a timeframe</span>
-                    )}
-                  </div>
-                  <div className="button-group">
-                    <button 
-                      type="submit" 
+                  <div style={{display: 'flex', gap: '12px', marginTop: '24px'}}>
+                    <button
+                      type="button"
                       className="btn btn-primary"
-                      disabled={analysis.score < 60}
+                      onClick={() => handlePhaseChange('analyze')}
+                      disabled={!formData.statement.trim()}
                     >
-                      {analysis.score >= 60 ? 'Save Goal' : `Score too low (${analysis.score}%)`}
+                      Next: Analyze & AI Transform →
                     </button>
-                    <button type="button" className="btn btn-secondary" onClick={handlePrevStep}>
-                      Back
+                  </div>
+                </div>
+              )}
+
+              {/* PHASE 2: ANALYZE & AI ENHANCEMENT */}
+              {phase === 'analyze' && (
+                <div className="form-step">
+                  <h3>🤖 AI Enhancement & Analysis</h3>
+                  <p className="step-description">Let AI help transform your wish into a SMART goal, or refine it yourself</p>
+                  
+                  <div style={{backgroundColor: '#E3F2FD', padding: '16px', borderRadius: '8px', marginBottom: '20px'}}>
+                    <h4>Your Wish:</h4>
+                    <p style={{fontSize: '16px', fontStyle: 'italic'}}>{formData.statement}</p>
+                    <h4 style={{marginTop: '12px'}}>Current SMART Score:</h4>
+                    <div style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
+                      <div style={{fontSize: '32px', fontWeight: 'bold', color: analysis.score >= 60 ? '#90CAF9' : '#64B5F6'}}>
+                        {analysis.score}%
+                      </div>
+                      <div>
+                        {analysis.missing.length > 0 && (
+                          <div>
+                            <p style={{marginBottom: '8px'}}>Missing elements:</p>
+                            <ul style={{margin: 0, paddingLeft: '20px'}}>
+                              {analysis.missing.map((item, idx) => (
+                                <li key={idx} style={{fontSize: '14px'}}>{item}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{display: 'flex', gap: '12px', marginBottom: '20px'}}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={async () => {
+                        const result = await transformWithAI(formData.statement);
+                        if (result) {
+                          setFormData((prev) => ({
+                            ...prev,
+                            specific: result.specific || prev.specific,
+                            measurable: result.measurable || prev.measurable,
+                            achievable: result.achievable || prev.achievable,
+                            relevant: result.relevant || prev.relevant,
+                            timeframe: result.timeframe || prev.timeframe,
+                          }));
+                          setSavedGoal((g) => ({ ...(g || {}), aiTimeline: result.aiTimeline || result.timeline, miniGoals: result.miniGoals || [] }));
+                        }
+                      }}
+                      disabled={isTransforming || !apiKey}
+                    >
+                      {isTransforming ? '🔄 Transforming...' : '✨ Use AI to Transform'}
+                    </button>
+                    {!apiKey && (
+                      <span style={{fontSize: '12px', color: '#64B5F6', display: 'flex', alignItems: 'center'}}>
+                        ⚠️ Add API key above to use AI
+                      </span>
+                    )}
+                  </div>
+
+                  <div style={{display: 'flex', gap: '12px'}}>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => handlePhaseChange('refine')}
+                    >
+                      Next: Refine & Set Goal →
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => handlePhaseChange('describe')}
+                    >
+                      ← Back
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* PHASE 3: BRAINSTORM & REFINE */}
+              {phase === 'refine' && (
+                <div className="form-step">
+                  <h3>🎯 Brainstorm & Refine Your SMART Goal</h3>
+                  <p className="step-description">Edit each component to create your perfect goal. Real-time SMART score updates below!</p>
+
+                  <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px'}}>
+                    {/* Specific */}
+                    <div>
+                      <label style={{fontWeight: 'bold', display: 'block', marginBottom: '8px'}}>🎯 Specific</label>
+                      <p style={{fontSize: '12px', color: '#666', marginBottom: '8px'}}>Define WHO, WHAT, WHERE, WHEN, WHY</p>
+                      <input
+                        type="text"
+                        name="specific"
+                        placeholder="e.g., Meditate for 10 minutes each morning to reduce anxiety"
+                        value={formData.specific}
+                        onChange={handleInputChange}
+                        style={{width: '100%'}}
+                      />
+                    </div>
+
+                    {/* Measurable */}
+                    <div>
+                      <label style={{fontWeight: 'bold', display: 'block', marginBottom: '8px'}}>📊 Measurable</label>
+                      <p style={{fontSize: '12px', color: '#666', marginBottom: '8px'}}>Use numbers, percentages, or clear metrics</p>
+                      <input
+                        type="text"
+                        name="measurable"
+                        placeholder="e.g., 10 min daily, 7 days/week, 30 days consistency"
+                        value={formData.measurable}
+                        onChange={handleInputChange}
+                        style={{width: '100%'}}
+                      />
+                    </div>
+
+                    {/* Achievable */}
+                    <div>
+                      <label style={{fontWeight: 'bold', display: 'block', marginBottom: '8px'}}>💪 Achievable</label>
+                      <p style={{fontSize: '12px', color: '#666', marginBottom: '8px'}}>How confident are you?</p>
+                      <select
+                        name="achievable"
+                        value={formData.achievable}
+                        onChange={handleInputChange}
+                        style={{width: '100%', padding: '8px'}}
+                      >
+                        <option value="">Select confidence level</option>
+                        <option value="Highly Achievable">✅ Highly Achievable - I have skills & resources</option>
+                        <option value="Moderately Achievable">🟡 Moderately Achievable - Need to develop skills</option>
+                        <option value="Challenging">⚠️ Challenging - Ready to push myself</option>
+                      </select>
+                    </div>
+
+                    {/* Relevant */}
+                    <div>
+                      <label style={{fontWeight: 'bold', display: 'block', marginBottom: '8px'}}>❤️ Relevant</label>
+                      <p style={{fontSize: '12px', color: '#666', marginBottom: '8px'}}>Why does this matter to you?</p>
+                      <textarea
+                        name="relevant"
+                        placeholder="Connect to your values and bigger goals..."
+                        maxLength="100"
+                        value={formData.relevant}
+                        onChange={handleInputChange}
+                        style={{width: '100%', minHeight: '80px'}}
+                      />
+                    </div>
+
+                    {/* Timeframe */}
+                    <div>
+                      <label style={{fontWeight: 'bold', display: 'block', marginBottom: '8px'}}>⏰ Time-bound</label>
+                      <p style={{fontSize: '12px', color: '#666', marginBottom: '8px'}}>When do you want to achieve it?</p>
+                      <select
+                        name="timeframe"
+                        value={formData.timeframe}
+                        onChange={handleInputChange}
+                        style={{width: '100%', padding: '8px'}}
+                      >
+                        <option value="">Select timeframe</option>
+                        <option value="1 Week">1 Week</option>
+                        <option value="2 Weeks">2 Weeks</option>
+                        <option value="1 Month">1 Month</option>
+                        <option value="3 Months">3 Months</option>
+                        <option value="6 Months">6 Months</option>
+                        <option value="1 Year">1 Year</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div style={{display: 'flex', gap: '12px'}}>
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={analysis.score < 50}
+                    >
+                      {analysis.score >= 50 ? '✅ Save Goal' : `Score too low (${analysis.score}%)`}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => handlePhaseChange('analyze')}
+                    >
+                      ← Back
                     </button>
                   </div>
                 </div>
@@ -396,7 +618,19 @@ const SmartGoals = () => {
         <div className="goals-list">
           {userData.goals.length > 0 ? (
             userData.goals.map((goal) => (
-              <div key={goal.id} className="goal-item">
+              <div key={goal.id} className="goal-item" onClick={async() => {
+                // on click: if AI timeline/miniGoals missing, generate via API, then open modal
+                let updatedGoal = goal;
+                if ((!goal.aiTimeline || !goal.miniGoals) && apiKey) {
+                  const ai = await transformWithAI(goal.statement);
+                  if (ai) {
+                    updatedGoal = { ...goal, aiTimeline: ai.aiTimeline || ai.timeline || '', miniGoals: ai.miniGoals || [] };
+                    // persist to user data
+                    updateUserData({ goals: userData.goals.map(g => g.id === goal.id ? updatedGoal : g) });
+                  }
+                }
+                setShowModalGoal(updatedGoal);
+              }}>
                 <div className="goal-header">
                   <h3>{goal.statement}</h3>
                   <span className={`smart-badge ${goal.smartScore >= 80 ? 'excellent' : goal.smartScore >= 60 ? 'good' : 'needs-work'}`}>
@@ -422,6 +656,17 @@ const SmartGoals = () => {
           )}
         </div>
       </section>
+      {showModalGoal && (
+        <GoalModal
+          goal={showModalGoal}
+          onClose={() => setShowModalGoal(null)}
+          onSave={(updated) => {
+            // update goal in storage
+            updateUserData({ goals: userData.goals.map(g => g.id === updated.id ? updated : g) });
+            setShowModalGoal(null);
+          }}
+        />
+      )}
     </div>
   );
 };

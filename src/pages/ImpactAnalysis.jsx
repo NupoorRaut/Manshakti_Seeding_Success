@@ -1,9 +1,11 @@
 import React, { useContext, useMemo } from 'react';
 import { DataContext } from '../context/AppContext';
+import translations from '../i18n';
 import '../styles/impact.css';
 
 const ImpactAnalysis = () => {
-  const { userData } = useContext(DataContext);
+  const { userData, language } = useContext(DataContext);
+  const t = translations[language] || translations.en;
   const [activeSection, setActiveSection] = React.useState('before');
 
   // Helper: calculate emotional balance from temperament
@@ -70,8 +72,8 @@ const ImpactAnalysis = () => {
 
   return (
     <div className="impact-container">
-      <h1>📊 Impact Analysis</h1>
-      <p className="page-subtitle">Visualize your growth before and after</p>
+      <h1>📊 {t.impactAnalysis}</h1>
+      <p className="page-subtitle">{t.impactAnalysisDesc}</p>
 
       {/* Timeline Toggle */}
       <div className="timeline-toggle">
@@ -79,30 +81,30 @@ const ImpactAnalysis = () => {
           className={`toggle-btn ${activeSection === 'before' ? 'active' : ''}`}
           onClick={() => setActiveSection('before')}
         >
-          Before
+          {t.before}
         </button>
         <button
           className={`toggle-btn ${activeSection === 'after' ? 'active' : ''}`}
           onClick={() => setActiveSection('after')}
         >
-          After
+          {t.after}
         </button>
         <button
           className={`toggle-btn ${activeSection === 'comparison' ? 'active' : ''}`}
           onClick={() => setActiveSection('comparison')}
         >
-          Comparison
+          {t.comparison}
         </button>
       </div>
 
       {/* Before Section */}
       {activeSection === 'before' && (
         <section className="impact-section">
-          <h2>Baseline Assessment</h2>
-          <p className="section-desc">Your starting point on this journey</p>
+          <h2>{t.baselineAssessment}</h2>
+          <p className="section-desc">{t.startingPoint}</p>
           <div className="impact-metrics">
             <div className="impact-card">
-              <h3>Goal Clarity</h3>
+              <h3>{t.goalClarity}</h3>
               <div className="impact-value">
                 <span>{baseline.goalClarity}</span>
                 <span className="value-unit">%</span>
@@ -110,11 +112,11 @@ const ImpactAnalysis = () => {
               <div className="progress-bar">
                 <div className="progress-fill" style={{ width: `${baseline.goalClarity}%` }}></div>
               </div>
-              <p>How clear were your goals?</p>
+              <p>{t.goalClarityDesc}</p>
             </div>
 
             <div className="impact-card">
-              <h3>Emotional Balance</h3>
+              <h3>{t.impactEmotionalBalance}</h3>
               <div className="impact-value">
                 <span>{baseline.emotionalBalance}</span>
                 <span className="value-unit">%</span>
@@ -122,11 +124,11 @@ const ImpactAnalysis = () => {
               <div className="progress-bar">
                 <div className="progress-fill" style={{ width: `${baseline.emotionalBalance}%` }}></div>
               </div>
-              <p>Your emotional equilibrium</p>
+              <p>{t.emotionalEquilibrium}</p>
             </div>
 
             <div className="impact-card">
-              <h3>Consistency</h3>
+              <h3>{t.impactConsistency}</h3>
               <div className="impact-value">
                 <span>{baseline.consistency}</span>
                 <span className="value-unit">%</span>
@@ -134,7 +136,7 @@ const ImpactAnalysis = () => {
               <div className="progress-bar">
                 <div className="progress-fill" style={{ width: `${baseline.consistency}%` }}></div>
               </div>
-              <p>Your commitment level</p>
+              <p>{t.commitmentLevel}</p>
             </div>
           </div>
         </section>
@@ -143,11 +145,11 @@ const ImpactAnalysis = () => {
       {/* After Section */}
       {activeSection === 'after' && (
         <section className="impact-section">
-          <h2>Current Progress</h2>
-          <p className="section-desc">Where you are now on your growth journey</p>
+          <h2>{t.currentProgress}</h2>
+          <p className="section-desc">{t.growthJourney}</p>
           <div className="impact-metrics">
             <div className="impact-card">
-              <h3>Goal Clarity</h3>
+              <h3>{t.goalClarity}</h3>
               <div className="impact-value">
                 <span>{current.goalClarity}</span>
                 <span className="value-unit">%</span>
@@ -155,11 +157,11 @@ const ImpactAnalysis = () => {
               <div className="progress-bar">
                 <div className="progress-fill" style={{ width: `${current.goalClarity}%` }}></div>
               </div>
-              <p>Your goal clarity now</p>
+              <p>{t.goalClarityNow}</p>
             </div>
 
             <div className="impact-card">
-              <h3>Emotional Balance</h3>
+              <h3>{t.impactEmotionalBalance}</h3>
               <div className="impact-value">
                 <span>{current.emotionalBalance}</span>
                 <span className="value-unit">%</span>
@@ -167,11 +169,11 @@ const ImpactAnalysis = () => {
               <div className="progress-bar">
                 <div className="progress-fill" style={{ width: `${current.emotionalBalance}%` }}></div>
               </div>
-              <p>Your current balance</p>
+              <p>{t.currentBalance}</p>
             </div>
 
             <div className="impact-card">
-              <h3>Consistency</h3>
+              <h3>{t.impactConsistency}</h3>
               <div className="impact-value">
                 <span>{current.consistency}</span>
                 <span className="value-unit">%</span>
@@ -179,7 +181,7 @@ const ImpactAnalysis = () => {
               <div className="progress-bar">
                 <div className="progress-fill" style={{ width: `${current.consistency}%` }}></div>
               </div>
-              <p>Your consistency score</p>
+              <p>{t.consistencyScore}</p>
             </div>
           </div>
         </section>
@@ -188,8 +190,8 @@ const ImpactAnalysis = () => {
       {/* Comparison Section */}
       {activeSection === 'comparison' && (
         <section className="impact-section">
-          <h2>Your Growth Impact</h2>
-          <p className="section-desc">Celebrate your transformation</p>
+          <h2>{t.growthImpact}</h2>
+          <p className="section-desc">{t.celebrateTransformation}</p>
           <div className="comparison-metrics">
             <div className="comparison-card">
               <h3>📈 Goal Clarity</h3>

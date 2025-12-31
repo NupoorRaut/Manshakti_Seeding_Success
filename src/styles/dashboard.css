@@ -12,7 +12,7 @@
 }
 
 .welcome-card {
-  background: linear-gradient(135deg, #ecfdf5 0%, #a7f3d0 100%);
+  background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
   border-radius: 16px;
   padding: 2.5rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
@@ -20,19 +20,19 @@
 
 .welcome-title {
   font-size: 3rem;
-  color: #10b981;
+  color: #03040d;
   margin-bottom: 0.5rem;
 }
 
 .welcome-date {
   font-size: 1.1rem;
-  color: #059669;
+  color: #64B5F6;
   margin-bottom: 1rem;
 }
 
 .daily-insight {
   font-size: 1.3rem;
-  color: #10b981;
+  color: #03030b;
   font-style: italic;
   font-weight: 600;
 }
@@ -59,7 +59,7 @@
 }
 
 .metric-card h3 {
-  color: #10b981;
+  color: #080808;
   margin-bottom: 1rem;
 }
 
@@ -77,7 +77,7 @@
 .growth-level {
   font-size: 1.8rem;
   font-weight: 700;
-  color: #10b981;
+  color: #0D47A1;
 }
 
 .stage-description {
@@ -110,7 +110,7 @@
   transform: translate(-50%, -50%);
   font-size: 2rem;
   font-weight: 700;
-  color: #6ee7b7;
+  color: #0717ff;
   text-align: center;
 }
 
@@ -123,7 +123,7 @@
 .large-number {
   font-size: 3rem;
   font-weight: 700;
-  color: #059669;
+  color: #1a237e;
   display: block;
 }
 
@@ -163,7 +163,7 @@
 }
 
 .action-card h3 {
-  color: #10b981;
+  color: #64B5F6;
   margin-bottom: 0.5rem;
 }
 
@@ -196,25 +196,19 @@
 }
 
 .mood-btn.calm {
-  border-color: #81c784;
-  color: #2e7d32;
+  border-color: var(--accent-color);
+  color: var(--secondary-color);
 }
 
 .mood-btn.calm:hover,
 .mood-btn.calm.active {
-  background-color: #c8e6c9;
-  border-color: #4caf50;
+  background-color: var(--light-bg);
+  border-color: var(--primary-color);
 }
 
 .mood-btn.neutral {
   border-color: #ffb74d;
   color: #e65100;
-}
-
-.mood-btn.neutral:hover,
-.mood-btn.neutral.active {
-  background-color: #ffe0b2;
-  border-color: #fbc02d;
 }
 
 .mood-btn.low {
@@ -245,11 +239,11 @@
 }
 
 .task-card {
-  background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%);
+  background: linear-gradient(135deg, #BBDEFB 0%, #90CAF9 100%);
   color: white;
   border-radius: 12px;
   padding: 2rem;
-  box-shadow: 0 8px 24px rgba(76, 175, 80, 0.2);
+  box-shadow: 0 8px 24px rgba(33, 150, 243, 0.18);
 }
 
 .task-card h3 {
@@ -258,7 +252,7 @@
 }
 
 .task-text {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(2, 2, 2, 0.9);
   font-size: 1.1rem;
   margin-bottom: 1rem;
 }

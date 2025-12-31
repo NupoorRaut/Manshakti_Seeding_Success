@@ -1,10 +1,12 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { DataContext } from '../context/AppContext';
 import { generateDailyTasks } from '../utils/aiLogic';
+import translations from '../i18n';
 import '../styles/tasks.css';
 
 const DailyTasks = () => {
-  const { userData, updateUserData } = useContext(DataContext);
+  const { userData, updateUserData, language } = useContext(DataContext);
+  const t = translations[language] || translations.en;
   const [tasks, setTasks] = useState([]);
   const [filter, setFilter] = useState('all');
 
@@ -60,8 +62,8 @@ const DailyTasks = () => {
 
   return (
     <div className="tasks-container">
-      <h1>📋 Daily Growth Tasks</h1>
-      <p className="page-subtitle">AI-recommended micro tasks for your growth</p>
+      <h1>📋 {t.dailyTasks}</h1>
+      <p className="page-subtitle">{t.dailyTasksDesc}</p>
 
       {/* Filters */}
       <div className="task-filters">
@@ -69,19 +71,19 @@ const DailyTasks = () => {
           className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
           onClick={() => setFilter('all')}
         >
-          All Tasks
+          {t.allTasks}
         </button>
         <button
           className={`filter-btn ${filter === 'today' ? 'active' : ''}`}
           onClick={() => setFilter('today')}
         >
-          Pending
+          {t.pending}
         </button>
         <button
           className={`filter-btn ${filter === 'completed' ? 'active' : ''}`}
           onClick={() => setFilter('completed')}
         >
-          Completed
+          {t.completed}
         </button>
       </div>
 
@@ -104,72 +106,72 @@ const DailyTasks = () => {
                   className={`task-btn ${isTaskCompletedToday(task.id) ? 'completed' : ''}`}
                   onClick={() => handleTaskComplete(task.id)}
                 >
-                  {isTaskCompletedToday(task.id) ? '✓ Done' : 'Complete'}
+                  {isTaskCompletedToday(task.id) ? `✓ ${t.done}` : t.complete}
                 </button>
               </div>
             </div>
           ))
         ) : (
           <p className="empty-state">
-            {filter === 'completed' ? 'No completed tasks yet' : 'All tasks completed! 🎉'}
+            {filter === 'completed' ? t.noCompletedTasks : t.allTasksCompleted}
           </p>
         )}
       </div>
 
       {/* Roadmap Section */}
       <section className="roadmap-section">
-        <h2>Your Growth Roadmap</h2>
+        <h2>{t.growthRoadmap}</h2>
         <div className="roadmap">
           {userData.goals.length > 0 ? (
             <div className="roadmap-item">
               <div className="roadmap-milestone">
                 <span className="milestone-icon">🌱</span>
-                <h4>Seed Phase</h4>
-                <p>Set clear intentions</p>
+                <h4>{t.seedPhase}</h4>
+                <p>{t.seedPhaseDesc}</p>
               </div>
               <div className="roadmap-arrow">→</div>
               <div className="roadmap-milestone">
                 <span className="milestone-icon">🌿</span>
-                <h4>Sprout Phase</h4>
-                <p>Build consistency</p>
+                <h4>{t.sproutPhase}</h4>
+                <p>{t.sproutPhaseDesc}</p>
               </div>
               <div className="roadmap-arrow">→</div>
               <div className="roadmap-milestone">
                 <span className="milestone-icon">🌳</span>
-                <h4>Growth Phase</h4>
-                <p>Track progress</p>
+                <h4>{t.growthPhase}</h4>
+                <p>{t.growthPhaseDesc}</p>
               </div>
               <div className="roadmap-arrow">→</div>
               <div className="roadmap-milestone">
                 <span className="milestone-icon">⚖️</span>
-                <h4>Balance Phase</h4>
-                <p>Find equilibrium</p>
+                <h4>{t.balancePhase}</h4>
+                <p>{t.balancePhaseDesc}</p>
               </div>
             </div>
           ) : (
-            <p className="empty-state">Create a goal to see your personalized roadmap</p>
+            <p className="empty-state">{t.createGoalRoadmap}</p>
           )}
         </div>
 
         {/* Progress Section */}
         <div className="progress-section">
-          <h3>Your Progress</h3>
+          <h3>{t.yourProgress}</h3>
           <div className="progress-stats">
             <div className="stat">
               <span className="stat-number">{userData.completedTasks.length}</span>
-              <span className="stat-label">Tasks Completed</span>
+              <span className="stat-label">{t.tasksCompleted}</span>
             </div>
             <div className="stat">
               <span className="stat-number">{userData.streaks}</span>
-              <span className="stat-label">Day Streak</span>
+              <span className="stat-label">{t.dayStreak}</span>
             </div>
             <div className="stat">
               <span className="stat-number">{userData.goals.length}</span>
-              <span className="stat-label">Active Goals</span>
+              <span className="stat-label">{t.activeGoals}</span>
             </div>
             <div className="stat">
               <span className="stat-number">{userData.badges.length}</span>
-              <span className="stat-label">Badges Earned</span>
+              <span className="stat-label">{t.badgesEarned}</span>
             </div>
           </div>
         </div>

@@ -7,7 +7,7 @@
 }
 
 .impact-container h1 {
-  color: #10b981;
+  color: #0d0d0c;
   margin-bottom: 0.5rem;
 }
 
@@ -33,14 +33,14 @@
 }
 
 .toggle-btn:hover {
-  border-color: #059669;
-  color: #059669;
+  border-color: var(--secondary-color);
+  color: var(--secondary-color);
 }
 
 .toggle-btn.active {
-  background-color: #10b981;
+  background-color: var(--primary-color);
   color: white;
-  border-color: #10b981;
+  border-color: var(--primary-color);
 }
 
 /* Impact Sections */
@@ -76,7 +76,7 @@
 }
 
 .impact-card h3 {
-  color: #059669;
+  color: var(--secondary-color);
   margin-bottom: 1rem;
 }
 
@@ -91,7 +91,7 @@
 .impact-value span:first-child {
   font-size: 3rem;
   font-weight: 700;
-  color: #6ee7b7;
+  color: var(--primary-color);
 }
 
 .value-unit {
@@ -111,7 +111,7 @@
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #81c784 0%, #4caf50 100%);
+  background: linear-gradient(90deg, var(--accent-color) 0%, var(--primary-color) 100%);
   transition: width 0.5s ease;
   border-radius: 6px;
 }
@@ -144,7 +144,7 @@
 }
 
 .comparison-card h3 {
-  color: #1b5e20;
+  color: var(--secondary-color);
   margin-bottom: 1.5rem;
   text-align: center;
 }
@@ -169,11 +169,11 @@
 }
 
 .before-bar {
-  background: linear-gradient(135deg, #ffcdd2 0%, #ef5350 100%);
+  background: linear-gradient(135deg, #fff7cd 0%, #e0dd41 100%);
 }
 
 .after-bar {
-  background: linear-gradient(135deg, #c8e6c9 0%, #4caf50 100%);
+  background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
 }
 
 .arrow {
@@ -186,7 +186,7 @@
 
 .growth-text {
   text-align: center;
-  color: #2e7d32;
+  color: var(--secondary-color);
   font-weight: 600;
   font-size: 0.95rem;
   margin-bottom: 0;
@@ -194,20 +194,20 @@
 
 /* Impact Summary */
 .impact-summary {
-  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+  background: linear-gradient(135deg, var(--light-bg) 0%, var(--accent-color) 100%);
   border-radius: 12px;
   padding: 2rem;
   text-align: center;
-  border: 2px solid #81c784;
+  border: 2px solid var(--accent-color);
 }
 
 .impact-summary h3 {
-  color: #1b5e20;
+  color: var(--secondary-color);
   margin-bottom: 1rem;
 }
 
 .summary-text {
-  color: #1b5e20;
+  color: var(--secondary-color);
   font-size: 1.1rem;
   line-height: 1.8;
   font-weight: 500;

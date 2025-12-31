@@ -6,23 +6,23 @@
 }
 
 :root {
-  /* Emerald Green (#10B981) theme */
-  --primary-color: #10b981; /* vibrant emerald green */
-  --secondary-color: #059669; /* deeper green */
-  --accent-color: #6ee7b7; /* light mint green */
-  --dark-text: #064e3b; /* dark green */
-  --light-bg: #ecfdf5; /* very light green background */
+  /* Pastel Blue theme */
+  --primary-color: #90CAF9; /* pastel light blue */
+  --secondary-color: #64B5F6; /* mid blue */
+  --accent-color: #BBDEFB; /* very light blue */
+  --dark-text: #0D47A1; /* dark navy blue */
+  --light-bg: #E3F2FD; /* very light blue background */
   --card-bg: #ffffff;
-  --border-color: #a7f3d0;
-  --success-color: #10b981; /* emerald */
-  --warning-color: #14b8a6; /* teal */
-  --danger-color: #059669; /* dark green */
-  --calm-color: #6ee7b7; /* light green */
-  --neutral-color: #10b981; /* emerald */
-  --low-color: #a7f3d0; /* mint green */
-  --stressed-color: #34d399; /* medium green */
-  --shadow: 0 6px 20px rgba(16, 185, 129, 0.08);
-  --shadow-lg: 0 12px 28px rgba(16, 185, 129, 0.12);
+  --border-color: #82B1FF; /* soft blue */
+  --success-color: #90CAF9; /* pastel blue */
+  --warning-color: #64B5F6; /* mid blue */
+  --danger-color: #1565C0; /* darker blue */
+  --calm-color: #BBDEFB; /* light blue */
+  --neutral-color: #90CAF9;
+  --low-color: #B3E5FC; /* very light blue */
+  --stressed-color: #B3E5FC;
+  --shadow: 0 6px 20px rgba(33, 150, 243, 0.12);
+  --shadow-lg: 0 12px 28px rgba(33, 150, 243, 0.18);
 }
 
 body {
@@ -83,7 +83,7 @@ p {
 }
 
 .btn-primary:hover {
-  background-color: #45a049;
+  background-color: #5B9BE8;
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
 }
@@ -94,7 +94,7 @@ p {
 }
 
 .btn-secondary:hover {
-  background-color: #92cbbb;
+  background-color: #C7E6FF;
   transform: translateY(-2px);
 }
 
@@ -127,7 +127,7 @@ p {
 .form-group select:focus {
   outline: none;
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.08);
 }
 
 textarea {
@@ -214,12 +214,12 @@ textarea {
 }
 
 .success-message {
-  background-color: #e8f5e9;
-  color: #2e7d32;
+  background-color: #E3F2FD;
+  color: #64B5F6;
   padding: 1rem;
   border-radius: 8px;
   margin: 1rem 0;
-  border-left: 4px solid #2e7d32;
+  border-left: 4px solid #64B5F6;
 }
 
 /* Animations */

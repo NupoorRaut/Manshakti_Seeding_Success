@@ -7,7 +7,7 @@
 }
 
 .tasks-container h1 {
-  color: #10b981;
+  color: #121211;
   margin-bottom: 0.5rem;
 }
 
@@ -31,14 +31,14 @@
 }
 
 .filter-btn:hover {
-  border-color: #059669;
-  color: #059669;
+  border-color: #64B5F6;
+  color: #64B5F6;
 }
 
 .filter-btn.active {
-  background-color: #10b981;
+  background-color: #90CAF9;
   color: white;
-  border-color: #10b981;
+  border-color: #90CAF9;
 }
 
 /* Tasks Grid */
@@ -66,8 +66,8 @@
 }
 
 .task-card.completed {
-  background-color: #ecfdf5;
-  border-color: #6ee7b7;
+  background-color: #E3F2FD;
+  border-color: #BBDEFB;
 }
 
 .task-header {
@@ -83,7 +83,7 @@
 }
 
 .task-header h3 {
-  color: #059669;
+  color: #0D47A1;
   margin: 0;
   flex: 1;
 }
@@ -113,7 +113,7 @@
   padding: 8px 16px;
   border: none;
   border-radius: 6px;
-  background-color: #4caf50;
+  background-color: #0c0c0c;
   color: white;
   cursor: pointer;
   font-weight: 600;
@@ -122,11 +122,11 @@
 }
 
 .task-btn:hover {
-  background-color: #45a049;
+  background-color: #841f13;
 }
 
 .task-btn.completed {
-  background-color: #81c784;
+  background-color: #90CAF9;
 }
 
 /* Roadmap Section */
@@ -135,7 +135,7 @@
 }
 
 .roadmap-section h2 {
-  color: #1b5e20;
+  color: #b88609;
   margin-bottom: 1.5rem;
 }
 
@@ -160,14 +160,14 @@
   flex: 1;
   min-width: 120px;
   padding: 1.5rem;
-  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+  background: linear-gradient(135deg, var(--light-bg) 0%, var(--accent-color) 100%);
   border-radius: 12px;
   transition: all 0.3s ease;
 }
 
 .roadmap-milestone:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(76, 175, 80, 0.2);
+  box-shadow: 0 8px 16px rgba(144, 202, 249, 0.2);
 }
 
 .milestone-icon {
@@ -177,7 +177,7 @@
 }
 
 .roadmap-milestone h4 {
-  color: #1b5e20;
+  color: #000000;
   margin: 0.5rem 0;
 }
 
@@ -188,7 +188,7 @@
 }
 
 .roadmap-arrow {
-  color: #4caf50;
+  color: #d6ded7;
   font-size: 1.5rem;
   font-weight: 700;
 }
@@ -202,7 +202,7 @@
 }
 
 .progress-section h3 {
-  color: #1b5e20;
+  color: #5e1b1b;
   margin-bottom: 1.5rem;
 }
 
@@ -221,7 +221,7 @@
 }
 
 .stat:hover {
-  background-color: #e8f5e9;
+  background-color: var(--light-bg);
   transform: translateY(-2px);
 }
 
@@ -229,7 +229,7 @@
   display: block;
   font-size: 2.5rem;
   font-weight: 700;
-  color: #4caf50;
+  color: #090601;
   margin-bottom: 0.5rem;
 }
 

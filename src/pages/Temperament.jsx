@@ -1,10 +1,12 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { DataContext } from '../context/AppContext';
 import { generateTemperamentInsights } from '../utils/aiLogic';
+import translations from '../i18n';
 import '../styles/temperament.css';
 
 const Temperament = () => {
-  const { userData, updateUserData } = useContext(DataContext);
+  const { userData, updateUserData, language } = useContext(DataContext);
+  const t = translations[language] || translations.en;
   const [temperament, setTemperament] = useState(userData.temperament);
   const [insights, setInsights] = useState(null);
   const [history, setHistory] = useState([]);
@@ -47,7 +49,7 @@ const Temperament = () => {
     });
 
     updateInsights();
-    alert('Assessment saved! 📊');
+    alert(`${t.saved} 📊`);
   };
 
   const drawRadarChart = () => {
@@ -109,15 +111,15 @@ const Temperament = () => {
 
   return (
     <div className="temperament-container">
-      <h1>🧠 Emotional Temperament Assessment</h1>
-      <p className="page-subtitle">Understand your emotional nature and find balance</p>
+      <h1>🧠 {t.temperamentPage}</h1>
+      <p className="page-subtitle">{t.temperamentDesc}</p>
 
       <div className="temperament-layout">
         {/* Sliders Section */}
         <div className="sliders-section">
           <div className="slider-card">
             <div className="slider-header">
-              <h3>😨 Fear</h3>
+              <h3>😨 {t.fear}</h3>
               <span className="slider-value">{temperament.fear.toFixed(1)}</span>
             </div>
             <input
@@ -137,7 +139,7 @@ const Temperament = () => {
 
           <div className="slider-card">
             <div className="slider-header">
-              <h3>😠 Rage</h3>
+              <h3>😠 {t.rage}</h3>
               <span className="slider-value">{temperament.rage.toFixed(1)}</span>
             </div>
             <input
@@ -157,7 +159,7 @@ const Temperament = () => {
 
           <div className="slider-card">
             <div className="slider-header">
-              <h3>💪 Courage</h3>
+              <h3>💪 {t.courage}</h3>
               <span className="slider-value">{temperament.courage.toFixed(1)}</span>
             </div>
             <input
@@ -177,7 +179,7 @@ const Temperament = () => {
 
           <div className="slider-card">
             <div className="slider-header">
-              <h3>☮️ Peace</h3>
+              <h3>☮️ {t.peace}</h3>
               <span className="slider-value">{temperament.peace.toFixed(1)}</span>
             </div>
             <input
@@ -190,13 +192,13 @@ const Temperament = () => {
               className="slider"
             />
             <div className="slider-labels">
-              <span>Low</span>
-              <span>High</span>
+              <span>{t.lowLabel}</span>
+              <span>{t.highLabel}</span>
             </div>
           </div>
 
           <button className="btn btn-primary" onClick={handleSaveAssessment}>
-            Save Assessment
+            {t.saveAssessment}
           </button>
         </div>
 

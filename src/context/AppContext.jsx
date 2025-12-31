@@ -1,10 +1,11 @@
 import React, { createContext, useState, useEffect } from 'react';
-
 export const AuthContext = createContext();
 export const DataContext = createContext();
 
 export const AppProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [language, setLanguage] = useState('en');
+  const [apiKey, setApiKey] = useState(() => localStorage.getItem('seedingSuccess_apiKey') || '');
   const [userData, setUserData] = useState({
     goals: [],
     temperament: { fear: 2.5, rage: 2.5, courage: 2.5, peace: 2.5 },
@@ -38,6 +39,12 @@ export const AppProvider = ({ children }) => {
     localStorage.setItem('seedingSuccess_data', JSON.stringify(updated));
   };
 
+  const updateApiKey = (key) => {
+    setApiKey(key);
+    if (key) localStorage.setItem('seedingSuccess_apiKey', key);
+    else localStorage.removeItem('seedingSuccess_apiKey');
+  };
+
   const login = (userInfo) => {
     setUser(userInfo);
     localStorage.setItem('seedingSuccess_user', JSON.stringify(userInfo));
@@ -64,7 +71,7 @@ export const AppProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider value={{ user, login, logout, signup }}>
-      <DataContext.Provider value={{ userData, updateUserData }}>
+      <DataContext.Provider value={{ userData, updateUserData, language, setLanguage, apiKey, updateApiKey }}>
         {children}
       </DataContext.Provider>
     </AuthContext.Provider>

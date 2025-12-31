@@ -1,17 +1,21 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { AuthContext } from './context/AppContext';
+import { AuthContext, DataContext } from './context/AppContext';
 import Auth from './pages/Auth';
 import Dashboard from './pages/Dashboard';
 import SmartGoals from './pages/SmartGoals';
 import Temperament from './pages/Temperament';
 import DailyTasks from './pages/DailyTasks';
 import ImpactAnalysis from './pages/ImpactAnalysis';
+import translations from './i18n';
 import './styles/globals.css';
 import './styles/layout.css';
 
 const App = () => {
   const { user, logout } = useContext(AuthContext);
+  const { language, setLanguage, apiKey, updateApiKey } = useContext(DataContext);
   const [currentPage, setCurrentPage] = useState('dashboard');
+
+  const t = translations[language] || translations.en;
 
   // Navigation function
   const navigateTo = (page) => {
@@ -38,7 +42,7 @@ const App = () => {
       <nav className="nav-bar">
         <div className="nav-content">
           <div className="nav-logo">
-            <h2>🌱 Seeding Success</h2>
+            <h2>🌱 {t.seedingSuccess}</h2>
           </div>
           <ul className="nav-menu">
             <li>
@@ -50,7 +54,7 @@ const App = () => {
                 }}
                 className={currentPage === 'dashboard' ? 'active' : ''}
               >
-                Dashboard
+                {t.dashboard}
               </a>
             </li>
             <li>
@@ -62,7 +66,7 @@ const App = () => {
                 }}
                 className={currentPage === 'goals' ? 'active' : ''}
               >
-                Goals
+                {t.goals}
               </a>
             </li>
             <li>
@@ -74,7 +78,7 @@ const App = () => {
                 }}
                 className={currentPage === 'temperament' ? 'active' : ''}
               >
-                Temperament
+                {t.temperament}
               </a>
             </li>
             <li>
@@ -86,7 +90,7 @@ const App = () => {
                 }}
                 className={currentPage === 'tasks' ? 'active' : ''}
               >
-                Tasks
+                {t.tasks}
               </a>
             </li>
             <li>
@@ -98,9 +102,19 @@ const App = () => {
                 }}
                 className={currentPage === 'impact' ? 'active' : ''}
               >
-                Impact
+                {t.impact}
               </a>
             </li>
+
+            {/* Language Selector */}
+            <li className="nav-lang-selector">
+              <select value={language} onChange={(e) => setLanguage(e.target.value)} title={t.language}>
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+                <option value="mr">मराठी</option>
+              </select>
+            </li>
+
             <li>
               <a
                 href="#"
@@ -110,7 +124,7 @@ const App = () => {
                 }}
                 className="nav-logout"
               >
-                Logout
+                {t.logout}
               </a>
             </li>
           </ul>

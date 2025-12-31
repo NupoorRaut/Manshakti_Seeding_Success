@@ -1,12 +1,14 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { DataContext } from '../context/AppContext';
 import { calculateGrowthLevel, generateGrowthInsights, calculateImpactScore } from '../utils/aiLogic';
+import translations from '../i18n';
 import '../styles/dashboard.css';
 
 const Dashboard = () => {
-  const { userData, updateUserData } = useContext(DataContext);
+  const { userData, updateUserData, language } = useContext(DataContext);
+  const t = translations[language] || translations.en;
   const [greeting, setGreeting] = useState('');
-  const [todayTask, setTodayTask] = useState('Complete your first check-in');
+  const [todayTask, setTodayTask] = useState('');
   const [dailyInsight, setDailyInsight] = useState('');
 
   useEffect(() => {
@@ -33,7 +35,7 @@ const Dashboard = () => {
     updatedMoods.push(newMood);
 
     updateUserData({ moods: updatedMoods, lastCheckIn: new Date().toISOString() });
-    alert(`Mood logged: ${mood} 📝`);
+    alert(`${t.moodCheckIn}: ${mood} 📝`);
   };
 
   const growthLevel = calculateGrowthLevel(calculateImpactScore(userData));
@@ -52,7 +54,7 @@ const Dashboard = () => {
       {/* Welcome Section */}
       <section className="welcome-section">
         <div className="welcome-card">
-          <h1 className="welcome-title">{greeting} 🌱</h1>
+          <h1 className="welcome-title">{greeting || t.welcomeBack} 🌱</h1>
           <p className="welcome-date">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
           <p className="daily-insight">"{dailyInsight}"</p>
         </div>
@@ -62,7 +64,7 @@ const Dashboard = () => {
       <section className="metrics-grid">
         {/* Growth Level */}
         <div className="metric-card">
-          <h3>Growth Level</h3>
+          <h3>{t.growthLevel}</h3>
           <div className="growth-display">
             <span className="growth-emoji">{growthLevel.emoji}</span>
             <span className="growth-level">{growthLevel.level}</span>
@@ -72,7 +74,7 @@ const Dashboard = () => {
 
         {/* SMART Goal Meter */}
         <div className="metric-card">
-          <h3>SMART Goal Strength</h3>
+          <h3>{t.smartTitle}</h3>
           <div className="circular-progress">
             <div className="circle-progress-container">
               <svg className="circle-svg" viewBox="0 0 120 120">

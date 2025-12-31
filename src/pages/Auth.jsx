@@ -1,5 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext, DataContext } from '../context/AppContext';
+import translations from '../i18n';
 import '../styles/auth.css';
 
 const Auth = ({ onAuthSuccess }) => {
@@ -12,6 +13,8 @@ const Auth = ({ onAuthSuccess }) => {
   const [error, setError] = useState('');
 
   const { signup, login } = useContext(AuthContext);
+  const { language } = useContext(DataContext);
+  const t = translations[language] || translations.en;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -54,19 +57,19 @@ const Auth = ({ onAuthSuccess }) => {
     <div className="auth-container">
       <div className="auth-card">
         <div className="auth-header">
-          <h1>🌱 Seeding Success</h1>
-          <p>{isSignup ? 'Begin Your Inner Growth Journey' : 'Welcome Back'}</p>
+          <h1>🌱 {t.seedingSuccess}</h1>
+          <p>{isSignup ? t.signupTitle : t.loginTitle}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="auth-form">
           {isSignup && (
             <div className="form-group">
-              <label htmlFor="name">Full Name</label>
+              <label htmlFor="name">{t.name}</label>
               <input
                 type="text"
                 id="name"
                 name="name"
-                placeholder="Enter your name"
+                placeholder={t.name}
                 value={formData.name}
                 onChange={handleChange}
               />
@@ -74,7 +77,7 @@ const Auth = ({ onAuthSuccess }) => {
           )}
 
           <div className="form-group">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email">{t.email}</label>
             <input
               type="email"
               id="email"
@@ -86,7 +89,7 @@ const Auth = ({ onAuthSuccess }) => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">{t.password}</label>
             <input
               type="password"
               id="password"
@@ -100,12 +103,12 @@ const Auth = ({ onAuthSuccess }) => {
           {error && <div className="error-message">{error}</div>}
 
           <button type="submit" className="btn btn-primary">
-            {isSignup ? 'Create Account' : 'Sign In'}
+            {isSignup ? t.signup : t.login}
           </button>
         </form>
 
         <p className="auth-toggle">
-          {isSignup ? 'Already have an account? ' : "New user? "}
+          {isSignup ? t.haveAccount : t.noAccount}
           <button
             type="button"
             onClick={() => {
@@ -115,7 +118,7 @@ const Auth = ({ onAuthSuccess }) => {
             }}
             className="toggle-link"
           >
-            {isSignup ? 'Sign In' : 'Create Account'}
+            {isSignup ? t.login : t.signup}
           </button>
         </p>
       </div>

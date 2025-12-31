@@ -1,6 +1,6 @@
 /* Navigation Bar */
 .nav-bar {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   position: sticky;
   top: 0;
@@ -53,11 +53,32 @@
   background-color: rgba(255, 255, 255, 0.3);
 }
 
+/* Language Selector */
+.nav-lang-selector select {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 2px solid white;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.nav-lang-selector select:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+.nav-lang-selector select option {
+  color: #333;
+  background-color: #fff;
+}
+
 /* Main Container */
 .main-container {
   min-height: 100vh;
   padding: 20px;
-  background-color: #ecfdf5;
+  background-color: var(--light-bg);
 }
 
 .page {
